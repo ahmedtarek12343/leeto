@@ -1,0 +1,40 @@
+import { mutation, query } from "./_generated/server";
+
+export const syncUser = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Unauthorized");
+    }
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.tokenIdentifier))
+      .unique();
+    if (user !== null) {
+      return user._id;
+    }
+    return await ctx.db.insert("users", {
+      name: identity.name ?? "unknown",
+      email: identity.email ?? "temp@mail.com",
+      clerkId: identity.tokenIdentifier,
+      imageURL: identity.pictureUrl ?? "/user.png",
+    });
+  },
+});
+
+export const getCurrentUser = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      return null;
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.tokenIdentifier))
+      .unique();
+    return user;
+  },
+});
