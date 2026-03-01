@@ -1,4 +1,5 @@
 import { mutation, query } from "./_generated/server";
+import { QueryCtx, MutationCtx } from "./_generated/server";
 
 export const syncUser = mutation({
   args: {},
@@ -38,3 +39,19 @@ export const getCurrentUser = query({
     return user;
   },
 });
+
+type Ctx = QueryCtx | MutationCtx;
+
+export async function requireUser(ctx: Ctx) {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity) throw new Error("Unauthorized");
+
+  const user = await ctx.db
+    .query("users")
+    .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.tokenIdentifier))
+    .unique();
+
+  if (!user) throw new Error("User not found");
+
+  return user;
+}
