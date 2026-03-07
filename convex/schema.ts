@@ -62,19 +62,12 @@ export default defineSchema({
   })
     .index("by_problemId", ["problemId"])
     .index("by_user_problem_id", ["userId", "problemId"]),
-  discussions: defineTable({
-    problemId: v.id("problems"),
-    userId: v.id("users"),
-    title: v.string(),
-    content: v.string(),
-    upvotes: v.number(),
-    downvotes: v.number(),
-  }).index("by_problemId", ["problemId"]),
   notes: defineTable({
     problemId: v.id("problems"),
     userId: v.id("users"),
-    notes: v.array(v.string()),
+    body: v.string(),
   })
     .index("by_problemId", ["problemId"])
-    .index("by_userId", ["userId"]),
+    .index("by_userId", ["userId"])
+    .index("by_problemId_userId", ["problemId", "userId"]),
 });

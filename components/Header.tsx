@@ -1,12 +1,12 @@
 "use client";
 import { SignInButton, SignUpButton, UserButton } from "@clerk/clerk-react";
 import { Authenticated, Unauthenticated } from "convex/react";
-import { Link } from "next-view-transitions";
 import { useStoreUser } from "@/hooks/useStoreUser";
 import { ModeToggle } from "./ToggleThemeBtn";
 import { BarChart2Icon, FileText, Trophy, UserIcon } from "lucide-react";
 import { Button } from "./ui/button";
 import Image from "next/image";
+import NavLink from "./NavLink";
 
 const Header = () => {
   const { isLoading, isAuthenticated } = useStoreUser();
@@ -14,7 +14,7 @@ const Header = () => {
     <header className="h-16 relative">
       <div className="flex items-center justify-between container mx-auto px-5 h-full">
         <div className="">
-          <Link href="/">
+          <NavLink href="/">
             <Image
               src="/logo.png"
               alt="Logo"
@@ -22,23 +22,15 @@ const Header = () => {
               height={42}
               className="rounded "
             />
-          </Link>
+          </NavLink>
         </div>
         <nav className="hidden md:block">
           <ul className="flex items-center gap-6">
             {" "}
-            <Link href="/" className="underline-hover">
-              Home
-            </Link>
-            <Link href="/problems" className="underline-hover">
-              Problems
-            </Link>
-            <Link href="/analytics" className="underline-hover">
-              Analytics
-            </Link>
-            <Link href="/leaderboard" className="underline-hover">
-              Leaderboard
-            </Link>
+            <NavLink href="/">Home</NavLink>
+            <NavLink href="/problems">Problems</NavLink>
+            <NavLink href="/analytics">Analytics</NavLink>
+            <NavLink href="/leaderboard">Leaderboard</NavLink>
           </ul>
         </nav>
         <div className="flex items-center gap-4">

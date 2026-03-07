@@ -8,7 +8,7 @@ import { Skeleton } from "./ui/skeleton";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { Problem } from "@/types";
 import { formatTime } from "@/lib/utils";
-import { addSolveCount } from "@/convex/users";
+import { toast } from "sonner";
 
 const Timer = ({ problem }: { problem: Problem }) => {
   const [seconds, setSeconds] = useState(0);
@@ -18,7 +18,6 @@ const Timer = ({ problem }: { problem: Problem }) => {
   const [showGiveUpModal, setShowGiveUpModal] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const addProblemAttempt = useMutation(api.attempts.AddProblemAttempt);
-  const addSolveCount = useMutation(api.users.addSolveCount);
   const attempts = useQuery(api.attempts.getProblemAttempts, {
     problemId: problem._id,
   });
@@ -59,8 +58,9 @@ const Timer = ({ problem }: { problem: Problem }) => {
           solved: true,
         },
       });
-      await addSolveCount();
+      toast.success("Good job! Keep it up");
     } catch (error) {
+      toast.error("Something went wrong");
       console.log(error);
     }
     resetTimer();
@@ -79,7 +79,9 @@ const Timer = ({ problem }: { problem: Problem }) => {
           solved: false,
         },
       });
+      toast.success("It's ok, you will get it next time");
     } catch (error) {
+      toast.error("Something went wrong");
       console.error(error);
     }
     resetTimer();

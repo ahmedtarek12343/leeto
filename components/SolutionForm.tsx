@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./ui/dialog";
+import { toast } from "sonner";
 
 const SolutionForm = ({
   problemId,
@@ -45,8 +46,10 @@ const SolutionForm = ({
   const onSubmit = async (data: z.infer<typeof solutionSchema>) => {
     try {
       await createSolution({ ...data, problemId });
+      toast.success("Solution submitted successfully");
       setShowSolutionForm(false);
     } catch (error) {
+      toast.error("Something went wrong");
       console.error(error);
     }
   };

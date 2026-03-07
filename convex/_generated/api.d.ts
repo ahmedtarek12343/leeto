@@ -10,6 +10,7 @@
 
 import type * as analytics from "../analytics.js";
 import type * as attempts from "../attempts.js";
+import type * as notes from "../notes.js";
 import type * as problems from "../problems.js";
 import type * as seed from "../seed.js";
 import type * as solutions from "../solutions.js";
@@ -24,6 +25,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   analytics: typeof analytics;
   attempts: typeof attempts;
+  notes: typeof notes;
   problems: typeof problems;
   seed: typeof seed;
   solutions: typeof solutions;

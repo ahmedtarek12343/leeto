@@ -1,10 +1,16 @@
 "use client";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { Badge } from "./ui/badge";
 import { Skeleton } from "./ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
 import Timer from "./Timer";
 import { formatTime } from "@/lib/utils";
 import { Problem } from "@/types";
@@ -21,7 +27,10 @@ import {
   MedalIcon,
   ExternalLinkIcon,
   TargetIcon,
+  TrashIcon,
 } from "lucide-react";
+import { toast } from "sonner";
+import NoteForm from "./NoteForm";
 
 const getDifficultyVariant = (difficulty: string) => {
   const d = difficulty?.toLowerCase();
@@ -35,7 +44,10 @@ const ProblemShowCase = ({ problemId }: { problemId: Id<"problems"> }) => {
   const problem = useQuery(api.problems.getProblemById, {
     problemId,
   }) as Problem;
+  const removeSolution = useMutation(api.solutions.removeSolution);
   const isLoading = problem === undefined;
+  const notes = useQuery(api.notes.getNotes, { problemId });
+  const removeNote = useMutation(api.notes.removeNote);
 
   const solveCount = useQuery(api.attempts.getProblemSolveCount, { problemId });
   const fastestTime = useQuery(api.attempts.getFastestProblemTime, {
@@ -46,6 +58,7 @@ const ProblemShowCase = ({ problemId }: { problemId: Id<"problems"> }) => {
   });
 
   const [showSolutionForm, setShowSolutionForm] = useState(false);
+  const [showNoteForm, setShowNoteForm] = useState(false);
 
   if (isLoading) {
     return (
@@ -58,6 +71,26 @@ const ProblemShowCase = ({ problemId }: { problemId: Id<"problems"> }) => {
       </div>
     );
   }
+
+  const handleRemoveSolution = async (solutionId: Id<"solutions">) => {
+    try {
+      await removeSolution({ solutionId });
+      toast.success("Solution removed successfully");
+    } catch (error) {
+      console.error("Error removing solution:", error);
+      toast.error("Failed to remove solution");
+    }
+  };
+
+  const handleRemoveNote = async (noteId: Id<"notes">) => {
+    try {
+      await removeNote({ noteId });
+      toast.success("Note removed successfully");
+    } catch (error) {
+      console.error("Error removing note:", error);
+      toast.error("Failed to remove note");
+    }
+  };
 
   if (!problem) return null;
 
@@ -130,7 +163,6 @@ const ProblemShowCase = ({ problemId }: { problemId: Id<"problems"> }) => {
           </div>
         </div>
       </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left Column: Timer & Stats */}
         <div className="lg:col-span-5 flex flex-col gap-6">
@@ -226,9 +258,18 @@ const ProblemShowCase = ({ problemId }: { problemId: Id<"problems"> }) => {
                         >
                           {solution.language || "text"}
                         </Badge>
-                        <span className="text-xs text-muted-foreground font-medium">
-                          Attempt #{solutions.length - idx}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground font-medium">
+                            Attempt #{solutions.length - idx}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleRemoveSolution(solution._id)}
+                          >
+                            <TrashIcon className="w-4 h-4 mr-1.5" />
+                          </Button>
+                        </div>
                       </div>
                       <div className="bg-muted/30 rounded-lg p-4 overflow-x-auto border border-border/40 font-mono text-sm shadow-inner group-hover:bg-muted/40 transition-colors">
                         <pre className="text-muted-foreground">
@@ -250,7 +291,36 @@ const ProblemShowCase = ({ problemId }: { problemId: Id<"problems"> }) => {
             />
           )}
         </div>
-      </div>
+      </div>{" "}
+      <h1 className="text-2xl font-bold tracking-tight mt-6 mb-3">Notes: </h1>
+      {notes?.length === 0 ? (
+        <p>No notes yet</p>
+      ) : (
+        notes?.map((note) => (
+          <Card>
+            <CardContent className="flex items-center justify-between">
+              <p className="mb-2">{note.body}</p>{" "}
+              <Button
+                variant="ghost"
+                onClick={() => handleRemoveNote(note._id)}
+              >
+                <TrashIcon className="w-4 h-4 mr-1.5" />
+              </Button>
+            </CardContent>
+          </Card>
+        ))
+      )}
+      <Button onClick={() => setShowNoteForm(true)}>
+        <PlusIcon className="w-4 h-4 mr-1.5" />
+        Add Note
+      </Button>
+      {showNoteForm && (
+        <NoteForm
+          problemId={problemId}
+          showNoteForm={showNoteForm}
+          setShowNoteForm={setShowNoteForm}
+        />
+      )}
     </div>
   );
 };

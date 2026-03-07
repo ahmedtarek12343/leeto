@@ -5,6 +5,9 @@ import ConvexClientProvider from "./ConvexClientProvider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { dark } from "@clerk/themes";
 import { useTheme } from "next-themes";
+import { ErrorBoundary } from "next/dist/client/components/error-boundary";
+import ErrorComponent from "@/components/ErrorComponent";
+import { Toaster } from "sonner";
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -31,7 +34,12 @@ const InnerProviders = ({ children }: { children: React.ReactNode }) => {
         baseTheme: resolvedTheme === "dark" ? dark : undefined,
       }}
     >
-      <ConvexClientProvider>{children}</ConvexClientProvider>
+      <ConvexClientProvider>
+        <ErrorBoundary errorComponent={ErrorComponent}>
+          {children}
+        </ErrorBoundary>
+        <Toaster position="bottom-right" richColors />
+      </ConvexClientProvider>
     </ClerkProvider>
   );
 };

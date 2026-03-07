@@ -44,7 +44,7 @@ const ProblemCard = ({ problem }: { problem: Problem }) => {
       <Link
         href={`/problems/${problem._id}`}
         className={
-          buttonVariants({ variant: "secondary" }) + " text-right mt-2"
+          buttonVariants({ variant: "secondary" }) + " text-right mt-auto"
         }
       >
         {problem.status === "not-started" ? "Start" : "Review"}

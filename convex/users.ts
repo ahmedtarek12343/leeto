@@ -45,28 +45,15 @@ type Ctx = QueryCtx | MutationCtx;
 
 export async function requireUser(ctx: Ctx) {
   const identity = await ctx.auth.getUserIdentity();
-  if (!identity) throw new Error("Unauthorized");
+  if (!identity) return null;
 
   const user = await ctx.db
     .query("users")
     .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.tokenIdentifier))
     .unique();
 
-  if (!user) throw new Error("User not found");
-
   return user;
 }
-
-export const addSolveCount = mutation({
-  args: {},
-  handler: async (ctx) => {
-    const user = await requireUser(ctx);
-    const newUser = await ctx.db.patch("users", user._id, {
-      solvedProblems: user.solvedProblems + 1,
-    });
-    return newUser;
-  },
-});
 
 export const getTopUsers = query({
   args: {},
@@ -80,4 +67,3 @@ export const getTopUsers = query({
     return topUsers;
   },
 });
-
