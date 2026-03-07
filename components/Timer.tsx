@@ -1,10 +1,31 @@
+"use client";
 import { useRef, useState } from "react";
-import { Button } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
+import Link from "next/link";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { Skeleton } from "./ui/skeleton";
+import { Pause, Play, RotateCcw } from "lucide-react";
+import { Problem } from "@/types";
+import { formatTime } from "@/lib/utils";
+import { addSolveCount } from "@/convex/users";
 
-const Timer = () => {
+const Timer = ({ problem }: { problem: Problem }) => {
   const [seconds, setSeconds] = useState(0);
   const [started, setStarted] = useState(false);
+  const [problemStarted, setProblemStarted] = useState(false);
+  const [showAcceptedModal, setShowAcceptedModal] = useState(false);
+  const [showGiveUpModal, setShowGiveUpModal] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const addProblemAttempt = useMutation(api.attempts.AddProblemAttempt);
+  const addSolveCount = useMutation(api.users.addSolveCount);
+  const attempts = useQuery(api.attempts.getProblemAttempts, {
+    problemId: problem._id,
+  });
+
+  if (attempts === undefined) {
+    return <Skeleton className="h-35" />;
+  }
 
   const startTimer = () => {
     if (timerRef.current) {
@@ -22,26 +43,107 @@ const Timer = () => {
     setStarted(false);
     clearInterval(timerRef.current!);
     timerRef.current = null;
+    setProblemStarted(false);
+  };
+
+  const handleAccepted = async () => {
+    setShowAcceptedModal(true);
+    try {
+      await addProblemAttempt({
+        problem: {
+          problemId: problem._id,
+          techniques: problem.techniques,
+          status: "accepted",
+          attemptNumber: attempts?.length + 1,
+          timeTaken: seconds,
+          solved: true,
+        },
+      });
+      await addSolveCount();
+    } catch (error) {
+      console.log(error);
+    }
+    resetTimer();
+  };
+
+  const handleGiveUp = async () => {
+    setShowGiveUpModal(true);
+    try {
+      await addProblemAttempt({
+        problem: {
+          problemId: problem._id,
+          techniques: problem.techniques,
+          status: "attempted",
+          attemptNumber: attempts?.length + 1,
+          timeTaken: seconds,
+          solved: false,
+        },
+      });
+    } catch (error) {
+      console.error(error);
+    }
+    resetTimer();
   };
 
   return (
     <div>
-      <div className="flex gap-4">
-        <Button
-          onClick={() => {
-            startTimer();
-            setStarted(!started);
-          }}
-        >
-          {started ? "Stop" : "Start"}
-        </Button>
-        <Button onClick={resetTimer}>Reset</Button>
+      <p className="text-4xl font-bold p-4 rounded-full inline-block border mt-6">
+        {formatTime(seconds)}
+      </p>{" "}
+      {problemStarted && (
+        <div className="flex gap-4 w-[200px] mt-4">
+          <Button
+            onClick={() => {
+              startTimer();
+              setStarted(!started);
+            }}
+            className="flex-1"
+          >
+            {started ? <Pause /> : <Play />}
+          </Button>
+          <Button onClick={resetTimer} className="flex-1">
+            <RotateCcw />
+          </Button>
+        </div>
+      )}
+      <div className="mt-6">
+        {!problemStarted && (
+          <Link
+            href={problem.link}
+            onClick={() => {
+              setProblemStarted(true);
+              startTimer();
+              setStarted(true);
+            }}
+            className={buttonVariants({ variant: "outline" }) + " w-full"}
+            target="_blank"
+          >
+            Go to Problem
+          </Link>
+        )}
       </div>
-      <p className="text-2xl">
-        {`${Math.floor(seconds / 3600)}`.padStart(2, "0")}:
-        {`${Math.floor((seconds % 3600) / 60)}`.padStart(2, "0")}:
-        {`${seconds % 60}`.padStart(2, "0")}
-      </p>
+      <div className="mt-4">
+        <p className="text-sm text-muted-foreground">
+          Note: Once you open the problem link the timer will start, you can
+          control it using the buttons above.
+        </p>
+      </div>
+      {problemStarted && (
+        <div className="flex gap-2 items-center mt-6 w-full">
+          <Button
+            onClick={handleAccepted}
+            className="bg-green-700 flex-1 hover:bg-green-800"
+          >
+            ✓ Accepted
+          </Button>
+          <Button
+            onClick={handleGiveUp}
+            className="bg-red-700 flex-1 hover:bg-red-800"
+          >
+            ✗ Give up
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

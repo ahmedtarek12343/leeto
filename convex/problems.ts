@@ -82,12 +82,13 @@ export const getProblems = query({
     let attemptMap = {} as Record<Id<"problems">, Doc<"attempts">>;
 
     for (let attemp of attemps) {
+      if (attemptMap[attemp.problemId] && !attemp.solved) {
+        continue;
+      }
       attemptMap[attemp.problemId] = attemp;
     }
-    if (!problems) {
-      return [];
-    }
-    return problems.map((problem) => {
+
+    return problems?.map((problem) => {
       return {
         ...problem,
         status: attemptMap[problem._id]?.status ?? "not-started",

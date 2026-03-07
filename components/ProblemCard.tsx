@@ -1,12 +1,16 @@
 import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";
 import { Card, CardContent, CardTitle } from "./ui/card";
-import { problemStatus } from "@/data";
 import { buttonVariants } from "./ui/button";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { Problem } from "@/types";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { CheckCircle, Hourglass } from "lucide-react";
 const ProblemCard = ({ problem }: { problem: Problem }) => {
-  const Icon = problemStatus[problem.status];
+  const isSolved = useQuery(api.attempts.checkProblemSolved, {
+    problemId: problem._id,
+  });
   return (
     <Card
       className="p-6 transition border hover:border-primary"
@@ -15,15 +19,14 @@ const ProblemCard = ({ problem }: { problem: Problem }) => {
       <CardContent>
         <CardTitle className="text-lg font-bold flex justify-between items-center">
           <p>{problem.title}</p>{" "}
-          {problem.status !== "not-started" && (
-            <Badge
-              className={cn(
-                "",
-                problem.status === "accepted" && "bg-green-500",
-                problem.status === "attempted" && "bg-yellow-500",
-              )}
-            >
-              <Icon />
+          {isSolved && (
+            <Badge className="bg-green-500">
+              <CheckCircle />
+            </Badge>
+          )}
+          {problem.status !== "not-started" && !isSolved && (
+            <Badge className="bg-yellow-500">
+              <Hourglass />
             </Badge>
           )}
         </CardTitle>{" "}

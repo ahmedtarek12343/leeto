@@ -1,5 +1,7 @@
+import AnalyticsShowcase from "@/components/AnalyticsShowcase";
+
 const AnalyticsPage = () => {
-  return <div>AnalyticsPage</div>;
+  return <AnalyticsShowcase />;
 };
 
 export default AnalyticsPage;

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "./Providers";
 import Header from "@/components/Header";
+import { ViewTransitions } from "next-view-transitions";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -27,15 +28,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <Providers>
-          <Header />
-          <main className="container mx-auto px-5 py-10">{children}</main>
-        </Providers>
-      </body>
-    </html>
+    <ViewTransitions>
+      <html lang="en" className={inter.variable} suppressHydrationWarning>
+        <body
+          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        >
+          <Providers>
+            <Header />
+            <main className="container mx-auto px-5 py-10">{children}</main>
+          </Providers>
+        </body>
+      </html>
+    </ViewTransitions>
   );
 }

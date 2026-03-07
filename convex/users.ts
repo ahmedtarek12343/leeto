@@ -19,6 +19,7 @@ export const syncUser = mutation({
       name: identity.name ?? "unknown",
       email: identity.email ?? "temp@mail.com",
       clerkId: identity.tokenIdentifier,
+      solvedProblems: 0,
       imageURL: identity.pictureUrl ?? "/user.png",
     });
   },
@@ -55,3 +56,28 @@ export async function requireUser(ctx: Ctx) {
 
   return user;
 }
+
+export const addSolveCount = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const newUser = await ctx.db.patch("users", user._id, {
+      solvedProblems: user.solvedProblems + 1,
+    });
+    return newUser;
+  },
+});
+
+export const getTopUsers = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const topUsers = await ctx.db
+      .query("users")
+      .withIndex("by_Solved_Problems")
+      .order("desc")
+      .collect();
+    return topUsers;
+  },
+});
+

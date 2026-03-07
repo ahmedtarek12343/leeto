@@ -1,10 +1,10 @@
 "use client";
 import { SignInButton, SignUpButton, UserButton } from "@clerk/clerk-react";
 import { Authenticated, Unauthenticated } from "convex/react";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { useStoreUser } from "@/hooks/useStoreUser";
 import { ModeToggle } from "./ToggleThemeBtn";
-import { BarChart2Icon, UserIcon } from "lucide-react";
+import { BarChart2Icon, FileText, Trophy, UserIcon } from "lucide-react";
 import { Button } from "./ui/button";
 import Image from "next/image";
 
@@ -24,16 +24,20 @@ const Header = () => {
             />
           </Link>
         </div>
-        <nav>
+        <nav className="hidden md:block">
           <ul className="flex items-center gap-6">
+            {" "}
+            <Link href="/" className="underline-hover">
+              Home
+            </Link>
             <Link href="/problems" className="underline-hover">
               Problems
             </Link>
-            <Link href="/notes" className="underline-hover">
-              Notes
-            </Link>
             <Link href="/analytics" className="underline-hover">
               Analytics
+            </Link>
+            <Link href="/leaderboard" className="underline-hover">
+              Leaderboard
             </Link>
           </ul>
         </nav>
@@ -51,14 +55,19 @@ const Header = () => {
             <UserButton>
               <UserButton.MenuItems>
                 <UserButton.Link
-                  label="My Stats"
+                  label="Analytics"
                   labelIcon={<BarChart2Icon size={16} />}
-                  href="/stats"
+                  href="/analytics"
                 ></UserButton.Link>
                 <UserButton.Link
-                  label="Profile"
-                  labelIcon={<UserIcon size={16} />}
-                  href="/profile"
+                  label="Problems"
+                  labelIcon={<FileText size={16} />}
+                  href="/problems"
+                ></UserButton.Link>
+                <UserButton.Link
+                  label="Leaderboard"
+                  labelIcon={<Trophy size={16} />}
+                  href="/leaderboard"
                 ></UserButton.Link>
               </UserButton.MenuItems>
             </UserButton>

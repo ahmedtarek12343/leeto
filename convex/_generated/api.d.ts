@@ -8,9 +8,11 @@
  * @module
  */
 
+import type * as analytics from "../analytics.js";
 import type * as attempts from "../attempts.js";
 import type * as problems from "../problems.js";
 import type * as seed from "../seed.js";
+import type * as solutions from "../solutions.js";
 import type * as users from "../users.js";
 
 import type {
@@ -20,9 +22,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  analytics: typeof analytics;
   attempts: typeof attempts;
   problems: typeof problems;
   seed: typeof seed;
+  solutions: typeof solutions;
   users: typeof users;
 }>;
 

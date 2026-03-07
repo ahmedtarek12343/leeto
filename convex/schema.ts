@@ -6,8 +6,11 @@ export default defineSchema({
     name: v.string(),
     email: v.string(),
     clerkId: v.string(),
+    solvedProblems: v.number(),
     imageURL: v.optional(v.string()),
-  }).index("by_clerkId", ["clerkId"]),
+  })
+    .index("by_clerkId", ["clerkId"])
+    .index("by_Solved_Problems", ["solvedProblems"]),
   userStats: defineTable({
     userId: v.id("users"),
     totalAttempts: v.number(),
@@ -48,13 +51,17 @@ export default defineSchema({
   })
     .index("by_problemId", ["problemId"])
     .index("by_userId", ["userId"])
+    .index("by_problemId_userId", ["problemId", "userId"])
+    .index("by_problemId_userId_solved", ["problemId", "userId", "solved"])
     .index("by_problemId_solved", ["problemId", "solved"]),
   solutions: defineTable({
     problemId: v.id("problems"),
     userId: v.id("users"),
     code: v.optional(v.string()),
     language: v.optional(v.string()),
-  }).index("by_problemId", ["problemId"]),
+  })
+    .index("by_problemId", ["problemId"])
+    .index("by_user_problem_id", ["userId", "problemId"]),
   discussions: defineTable({
     problemId: v.id("problems"),
     userId: v.id("users"),
